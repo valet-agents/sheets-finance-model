@@ -1,0 +1,70 @@
+name: sheets-finance-model
+display_name: Sheets Finance Model
+description: >-
+  Refreshes your finance model every Monday morning. Diffs actuals
+  against forecast in Google Sheets, posts the top drifting line
+  items to Slack with a one-line why, and answers model questions
+  on @mention.
+category: finance
+
+story:
+  hero: "Your finance model, kept honest in Slack."
+  subheadline: >-
+    Pulls the latest actuals into the model, compares against
+    forecast, and calls out which line items are drifting — and
+    why.
+  steps:
+    - role: trigger
+      title: "Monday 8am hits."
+      body: >-
+        The cron fires every Monday at 8am Pacific. No manual
+        refresh, no one to nudge.
+    - role: action
+      title: "It diffs actuals vs forecast."
+      body: >-
+        Opens the finance model, computes drift for every line
+        item with both a forecast and an actual, and ranks the
+        biggest gaps.
+      catalog: google-sheets
+    - role: outcome
+      title: "Top 5 drifts, posted with the why."
+      body: >-
+        Numbers quoted exactly, sources linked, one-line cause for
+        each. @mention it back to dig into the model.
+      catalog: slack
+
+connectors:
+  - catalog: google-sheets
+    description: >-
+      The Google Sheets MCP server, OAuth-authenticated. The agent
+      reads the finance model spreadsheet — tabs, ranges, formulas,
+      comments — to compute drift and answer questions. Sheet edits
+      (add row, update cell) only happen when a Slack user
+      explicitly asks and confirms.
+    ui:
+      headline: "Connect Google Sheets with one click."
+      blurb: >-
+        OAuth into Google — no API key to paste. The agent uses
+        your Google permissions to read the finance model and make
+        edits you confirm in Slack.
+      done_note: "Google Sheets connected"
+
+channels:
+  - catalog: slack
+    description: >-
+      The agent gets its own Slack bot. Invite it to whichever
+      channels you want the Monday morning digest in, and to any
+      other channel where teammates should be able to @mention it
+      for ad-hoc finance-model questions.
+    ui:
+      headline: "Give Sheets Finance Model a Slack bot."
+      blurb: >-
+        The agent posts the weekly digest to every channel you
+        invite it to. Invite it to one finance channel, or several
+        — whatever matches how your team works.
+      done_note: "Bot ready — invite it to a channel"
+
+  - type: cron
+    cron: "0 8 * * 1"
+    timezone: America/Los_Angeles
+    description: "Fires the weekly finance-model refresh at 8am Pacific every Monday."
