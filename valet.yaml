@@ -7,6 +7,9 @@ description: >-
   on @mention.
 category: finance
 
+example:
+  prompt: "How are we tracking against the Q2 plan?"
+
 story:
   hero: "Your finance model, kept honest in Slack."
   subheadline: >-
